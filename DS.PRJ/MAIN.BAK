@@ -1,0 +1,116 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "queue.h"
+#include "circularqueue.h"
+#include "linkedlist.h"
+#include "bst.h"
+#include "search.h"
+
+int main() {
+    Queue issueQueue;
+    CircularQueue returnLog;
+    Node *borrowedList = NULL;
+    TreeNode *categoryTree = NULL;
+    Book allBooks[MAX];
+    int bookCount = 0;
+
+    initQueue(&issueQueue);
+    initCQ(&returnLog);
+
+    int choice;
+    Book b;
+
+    printf("\n=== College Library Book Tracking System ===\n");
+
+    do {
+        printf("\n---------- MENU ----------\n");
+        printf("1. Add New Book\n");
+        printf("2. Book Issue Request\n");
+        printf("3. Process Book Issue\n");
+        printf("4. Return Book\n");
+        printf("5. Borrow Book\n");
+        printf("6. Show Borrowed Books\n");
+        printf("7. Show All Books (BST)\n");
+        printf("8. Search Book by ID\n");
+        printf("9. Exit\n");
+        printf("--------------------------\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+        case 1:
+            printf("\nEnter Book ID: ");
+            scanf("%d", &b.bookID);
+            getchar();
+            printf("Enter Book Title: ");
+            gets(b.title);
+            allBooks[bookCount++] = b;
+            categoryTree = insertBST(categoryTree, b);
+            printf("\nBook Added Successfully!\n");
+            break;
+
+        case 2:
+            printf("\nEnter Book ID to Request: ");
+            scanf("%d", &b.bookID);
+            getchar();
+            printf("Enter Book Title: ");
+            gets(b.title);
+            enqueue(&issueQueue, b);
+            break;
+
+        case 3:
+            dequeue(&issueQueue);
+            break;
+
+        case 4:
+            printf("\nEnter Returned Book ID: ");
+            scanf("%d", &b.bookID);
+            getchar();
+            printf("Enter Returned Book Title: ");
+            gets(b.title);
+            enqueueCQ(&returnLog, b);
+            break;
+
+        case 5:
+            printf("\nEnter Borrowed Book ID: ");
+            scanf("%d", &b.bookID);
+            getchar();
+            printf("Enter Borrowed Book Title: ");
+            gets(b.title);
+            borrowedList = addBorrowed(borrowedList, b);
+            break;
+
+        case 6:
+            displayBorrowed(borrowedList);
+            break;
+
+        case 7:
+            printf("\nAll Books (BST Inorder):\n");
+            inorder(categoryTree);
+            break;
+
+        case 8: {
+            int key;
+            printf("\nEnter Book ID to search: ");
+            scanf("%d", &key);
+            int pos = binarySearch(allBooks, bookCount, key);
+            if (pos != -1)
+                printf("\nBook Found: %s (ID: %d)\n", allBooks[pos].title, allBooks[pos].bookID);
+            else
+                printf("\nBook Not Found!\n");
+            break;
+        }
+
+        case 9:
+            printf("\nExiting... Thank you!\n");
+            break;
+
+        default:
+            printf("\nInvalid choice. Try again.\n");
+        }
+
+    } while (choice != 9);
+
+    return 0;
+}
